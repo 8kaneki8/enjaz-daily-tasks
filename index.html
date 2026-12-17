@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إنجاز | مهامي اليومية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#eaf2ff,#fff);color:#17325c;min-height:100vh}
+main{max-width:760px;margin:auto;padding:48px 20px}h1{font-size:48px;margin:0 0 8px}.sub{color:#5b6b82;margin-bottom:28px}
+.card{background:#fff;border-radius:24px;padding:24px;box-shadow:0 16px 45px rgba(23,50,92,.12)}
+form{display:flex;gap:10px}input{flex:1;padding:15px;border:2px solid #d7e3f5;border-radius:14px;font-size:17px}
+button{border:0;border-radius:14px;padding:13px 20px;background:#2563eb;color:#fff;font-size:16px;cursor:pointer}
+.progress{height:12px;background:#e5edf9;border-radius:99px;overflow:hidden;margin:22px 0 8px}.bar{height:100%;width:0;background:#22c55e;transition:.3s}
+ul{list-style:none;padding:0;margin:18px 0 0}li{display:flex;align-items:center;gap:12px;padding:15px 4px;border-top:1px solid #edf2f9}
+li span{flex:1;font-size:18px}li.done span{text-decoration:line-through;color:#8a97a8}.del{background:#fee2e2;color:#b91c1c;padding:8px 12px}
+.empty{text-align:center;color:#7a8799;padding:24px}@media(max-width:560px){form{flex-direction:column}h1{font-size:38px}}
+</style>
+</head>
+<body>
+<main>
+<h1>إنجاز</h1>
+<p class="sub">مهامي اليومية — خطوة صغيرة كل يوم تصنع فرقًا كبيرًا.</p>
+<section class="card">
+<form id="form"><input id="input" placeholder="اكتب مهمة جديدة..." autocomplete="off"><button>إضافة</button></form>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="stats"></div>
+<ul id="list"></ul>
+</section>
+</main>
+<script>
+let tasks=JSON.parse(localStorage.getItem('enjaz-tasks')||'[]');
+const list=document.getElementById('list'),input=document.getElementById('input'),bar=document.getElementById('bar'),stats=document.getElementById('stats');
+function save(){localStorage.setItem('enjaz-tasks',JSON.stringify(tasks))}
+function render(){
+ list.innerHTML=tasks.length?'':'<li class="empty">لا توجد مهام بعد. أضف أول مهمة لك.</li>';
+ tasks.forEach((t,i)=>{const li=document.createElement('li');li.className=t.done?'done':'';
+ li.innerHTML='<input type="checkbox" '+(t.done?'checked':'')+'><span></span><button class="del">حذف</button>';
+ li.querySelector('span').textContent=t.text;
+ li.querySelector('input').onchange=e=>{t.done=e.target.checked;save();render()};
+ li.querySelector('.del').onclick=()=>{tasks.splice(i,1);save();render()};
+ list.appendChild(li)});
+ const done=tasks.filter(t=>t.done).length,percent=tasks.length?Math.round(done/tasks.length*100):0;
+ bar.style.width=percent+'%';stats.textContent='أنجزت '+done+' من '+tasks.length+' مهمة ('+percent+'%)';
+}
+document.getElementById('form').onsubmit=e=>{e.preventDefault();const text=input.value.trim();if(!text)return;tasks.unshift({text,done:false});input.value='';save();render()};
+render();
+</script>
+</body>
+</html>
